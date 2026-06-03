@@ -15,8 +15,7 @@
             $footer_nav_items = array(
                 array('type' => 'accordion', 'title' => 'Biography', 'content' => feedingback_default_biography_content(), 'expanded' => false),
                 array('type' => 'external', 'title' => 'Bandcamp', 'url' => ''),
-                array('type' => 'internal', 'title' => 'Press and publications', 'url' => ''),
-                array('type' => 'download', 'title' => 'Download press kit', 'url' => ''),
+                array('type' => 'internal', 'title' => 'Upcoming and press', 'url' => ''),
                 array('type' => 'contact', 'title' => 'Contact', 'url' => '')
             );
         }
@@ -90,12 +89,6 @@
                 </div>
             <?php elseif ($item_type === 'download') :
                 $link_url = isset($item['url']) && $item['url'] !== '' ? esc_url($item['url']) : '';
-                if ($link_url === '' && stripos($item_title, 'press kit') !== false) {
-                    $press_kit_id = get_theme_mod('press_kit_attachment_id', 0);
-                    if ($press_kit_id) {
-                        $link_url = esc_url(wp_get_attachment_url($press_kit_id));
-                    }
-                }
                 if ($link_url !== '') :
             ?>
                 <div class="footer-section">

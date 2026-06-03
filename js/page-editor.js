@@ -1,6 +1,6 @@
 /**
  * Page editor: ensure at least one block loads when content is empty
- * Fixes blank editor on pages (e.g. Press and publications) so the editor works.
+ * Fixes blank editor on pages (e.g. Upcoming and press) so the editor works.
  */
 (function () {
     'use strict';

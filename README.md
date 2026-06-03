@@ -26,6 +26,10 @@ A custom WordPress portfolio theme designed for artists and musicians.
    - Add a `screenshot.png` file (1200x900px recommended) to the theme folder
    - This will display as the theme thumbnail in Appearance → Themes
 
+## Local preview (demo content)
+
+See **[LOCAL-PREVIEW.md](LOCAL-PREVIEW.md)** for running WordPress in Docker with seeded portfolio posts, or opening the static `preview.html` mock.
+
 ## Features
 
 ### Homepage
@@ -37,7 +41,7 @@ A custom WordPress portfolio theme designed for artists and musicians.
 - Clickable category tags that filter the homepage
 - Black footer section with accordion sections
 - Mailing list subscription form
-- Footer links (Press, Download, Instagram, SoundCloud, Contact)
+- Footer links (Upcoming and press, Download, Instagram, SoundCloud, Contact)
 
 ### Project Pages
 - Navigation icons (← × →) on same line as title
@@ -55,7 +59,7 @@ A custom WordPress portfolio theme designed for artists and musicians.
 ### Custom Page Templates
 - **Biography Page:** Template for biography content
 - **Contact Page:** Template for contact form
-- **Press and Publications Page:** Basic content page template
+- **Upcoming and press page:** Basic content page template
 
 ### Theme Customizer Options
 - Site logo upload

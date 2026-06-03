@@ -16,6 +16,7 @@ require_once get_template_directory() . '/inc/theme-helpers.php';
 require_once get_template_directory() . '/inc/debug.php';
 // SEO and AI/crawler optimisation (canonical, meta, OG, Twitter, JSON-LD)
 require_once get_template_directory() . '/inc/seo-ai.php';
+require_once get_template_directory() . '/inc/portfolio-media.php';
 // Include Footer Content Manager
 require_once get_template_directory() . '/admin-footer-content.php';
 require_once get_template_directory() . '/admin-press.php';
@@ -83,6 +84,87 @@ function feedingback_default_biography_content() {
 <p>Her work has been included in numerous national and international galleries and events including: Borderlands, Dark Mofo; Arts House (VIC); TarraWarra Biennial 2018: From Will to Form; This is a Voice, MAAS &amp; The Wellcome Collection; The Substation; Bergen Kunsthall; Red Bull Music Academy; Artspace Sydney; Primavera: Young Australian Artists; Redlands Konica Minolta Art Prize; ISSUE Project Room NYC; SuperDeluxe at Artspace for the 17th Biennale of Sydney; Liquid Architecture; N.K Berlin; UrBANGUILD JPN; DOGODEK/THE EVENT: 29th Biennial of Graphic Art, Slovenia;  Dunedin Public Art Gallery; City Gallery Wellington.</p>
 <p>She has on-going collaborative music projects with Ivan Lisyak as techno HVISKE and Peter Blamey in Hard Hat.</p>';
 }
+
+/**
+ * Attach a local file as the featured image for a post (idempotent if thumbnail exists).
+ *
+ * @return int|false Attachment ID or false on failure.
+ */
+function feedingback_set_featured_image_from_file($post_id, $file_path) {
+    if (!file_exists($file_path) || has_post_thumbnail($post_id)) {
+        return has_post_thumbnail($post_id) ? (int) get_post_thumbnail_id($post_id) : false;
+    }
+
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    $filename = basename($file_path);
+    $upload   = wp_upload_bits($filename, null, file_get_contents($file_path));
+    if (!empty($upload['error'])) {
+        return false;
+    }
+
+    $filetype   = wp_check_filetype($filename, null);
+    $attachment = array(
+        'post_mime_type' => $filetype['type'],
+        'post_title'     => sanitize_file_name(pathinfo($filename, PATHINFO_FILENAME)),
+        'post_content'   => '',
+        'post_status'    => 'inherit',
+    );
+
+    $attach_id = wp_insert_attachment($attachment, $upload['file'], $post_id);
+    if (is_wp_error($attach_id)) {
+        return false;
+    }
+
+    $attach_data = wp_generate_attachment_metadata($attach_id, $upload['file']);
+    wp_update_attachment_metadata($attach_id, $attach_data);
+    set_post_thumbnail($post_id, $attach_id);
+
+    return (int) $attach_id;
+}
+
+/**
+ * Create the Biography page for headless + classic theme (slug: biography).
+ *
+ * @return int Page ID, or 0 on failure.
+ */
+function feedingback_ensure_biography_page() {
+    $existing = get_page_by_path('biography');
+    if ($existing) {
+        $page_id = (int) $existing->ID;
+    } else {
+        $page_id = wp_insert_post(array(
+            'post_title'   => 'Biography',
+            'post_name'    => 'biography',
+            'post_status'  => 'publish',
+            'post_type'    => 'page',
+            'post_content' => feedingback_default_biography_content(),
+        ), true);
+
+        if (is_wp_error($page_id) || !$page_id) {
+            return 0;
+        }
+        $page_id = (int) $page_id;
+    }
+
+    update_post_meta($page_id, '_wp_page_template', 'page-biography.php');
+
+    $hero = get_template_directory() . '/assets/images/biography-hero.png';
+    feedingback_set_featured_image_from_file($page_id, $hero);
+
+    return $page_id;
+}
+
+function feedingback_ensure_biography_page_on_boot() {
+    if (get_page_by_path('biography')) {
+        return;
+    }
+    feedingback_ensure_biography_page();
+}
+add_action('after_switch_theme', 'feedingback_ensure_biography_page');
+add_action('init', 'feedingback_ensure_biography_page_on_boot', 25);
 
 /**
  * Enqueue Styles and Scripts
@@ -432,7 +514,7 @@ add_action('enqueue_block_editor_assets', 'feedingback_enqueue_block_editor_asse
 
 /**
  * Block editor: ensure page editor loads with a usable block when content is empty.
- * Fixes blank editor on pages (e.g. Press and publications using the Press template).
+ * Fixes blank editor on pages (e.g. Upcoming and press using the Press template).
  */
 function feedingback_enqueue_page_editor_assets() {
     $is_page = false;
@@ -461,7 +543,7 @@ add_action('enqueue_block_editor_assets', 'feedingback_enqueue_page_editor_asset
 
 /**
  * Use the Classic Editor for Portfolio (Project) posts so the edit screen reliably shows
- * the project title, Featured Image, and description field, and so all meta boxes
+ * the project title, featured media, thumbnail, and description field, and so all meta boxes
  * (Project Details, SEO, Project Gallery) save with the form.
  */
 function feedingback_use_block_editor_for_portfolio($use, $post_type) {
@@ -720,6 +802,258 @@ function custom_theme_register_project_year_meta() {
     ));
 }
 add_action('init', 'custom_theme_register_project_year_meta');
+
+/**
+ * Headless REST fields.
+ *
+ * The `_year` meta is "protected" (leading underscore), so it is not surfaced in
+ * the default `meta` object of the REST response. Expose it (and the gallery) as
+ * clean top-level fields for the headless frontend to consume.
+ */
+function feedingback_register_headless_rest_fields() {
+    register_rest_field('portfolio', 'year', array(
+        'get_callback' => function ($post) {
+            return get_post_meta($post['id'], '_year', true);
+        },
+        'schema' => array(
+            'description' => 'Project year',
+            'type'        => 'string',
+            'context'     => array('view', 'edit'),
+        ),
+    ));
+
+    register_rest_field('portfolio', 'gallery', array(
+        'get_callback' => function ($post) {
+            $items = get_post_meta($post['id'], '_gallery_items', true);
+            if (!is_array($items)) {
+                return array();
+            }
+            $resolved = array();
+            foreach ($items as $item) {
+                if (!is_array($item) || empty($item['value'])) {
+                    continue;
+                }
+                $type = isset($item['type']) ? (string) $item['type'] : 'image';
+                $value = (string) $item['value'];
+                $url = '';
+                if ($type === 'image' && ctype_digit($value)) {
+                    $url = wp_get_attachment_url((int) $value) ?: '';
+                } else {
+                    $url = esc_url_raw($value);
+                }
+                if ($url === '') {
+                    continue;
+                }
+                $resolved[] = array(
+                    'type'    => $type,
+                    'url'     => $url,
+                    'caption' => isset($item['caption']) ? (string) $item['caption'] : '',
+                );
+            }
+            return $resolved;
+        },
+        'schema' => array(
+            'description' => 'Project gallery items',
+            'type'        => 'array',
+            'context'     => array('view', 'edit'),
+        ),
+    ));
+}
+add_action('rest_api_init', 'feedingback_register_headless_rest_fields');
+
+/**
+ * Headless footer: press publications carousel + press kit links.
+ */
+function feedingback_register_headless_press_route() {
+    register_rest_route('feedingback/v1', '/press-footer', array(
+        'methods'             => 'GET',
+        'permission_callback' => '__return_true',
+        'callback'            => function () {
+            $raw = json_decode(get_theme_mod('press_publications_items', '[]'), true);
+            $publications = array();
+
+            if (is_array($raw)) {
+                foreach ($raw as $item) {
+                    $image_id = isset($item['image_id']) ? (int) $item['image_id'] : 0;
+                    if (!$image_id) {
+                        continue;
+                    }
+                    $image_url = wp_get_attachment_image_url($image_id, 'press-card');
+                    if (!$image_url) {
+                        $image_url = wp_get_attachment_image_url($image_id, 'full');
+                    }
+                    if (!$image_url) {
+                        continue;
+                    }
+                    $publications[] = array(
+                        'title' => isset($item['title']) ? (string) $item['title'] : '',
+                        'url'   => !empty($item['url']) ? esc_url_raw($item['url']) : '',
+                        'image' => array(
+                            'url' => $image_url,
+                            'alt' => get_post_meta($image_id, '_wp_attachment_image_alt', true) ?: '',
+                        ),
+                    );
+                }
+            }
+
+            $panel = feedingback_get_footer_panel_data();
+
+            return rest_ensure_response(array_merge(
+                array('publications' => $publications),
+                $panel
+            ));
+        },
+    ));
+}
+add_action('rest_api_init', 'feedingback_register_headless_press_route');
+
+/**
+ * Press kit gallery for the headless side panel.
+ */
+function feedingback_register_press_kit_route() {
+    register_rest_route('feedingback/v1', '/press-kit', array(
+        'methods'             => 'GET',
+        'permission_callback' => '__return_true',
+        'callback'            => function () {
+            $ready = feedingback_ensure_press_kit_has_items();
+            if (is_wp_error($ready)) {
+                return $ready;
+            }
+
+            return rest_ensure_response(array(
+                'items' => feedingback_get_press_kit_items(),
+            ));
+        },
+    ));
+}
+add_action('rest_api_init', 'feedingback_register_press_kit_route');
+
+/**
+ * Subscribe an email to the MailChimp audience (theme mod credentials).
+ *
+ * @return true|WP_Error
+ */
+function feedingback_mailchimp_subscribe($email) {
+    $api_key = trim((string) get_theme_mod('mailchimp_api_key', ''));
+    $list_id = trim((string) get_theme_mod('mailchimp_list_id', ''));
+
+    if ($api_key === '' || $list_id === '') {
+        return new WP_Error(
+            'mailchimp_not_configured',
+            __('Mailing list is not configured yet.', 'feedingback'),
+            array('status' => 503)
+        );
+    }
+
+    $dash = strrpos($api_key, '-');
+    if ($dash === false) {
+        return new WP_Error(
+            'mailchimp_invalid_key',
+            __('Invalid MailChimp API key.', 'feedingback'),
+            array('status' => 500)
+        );
+    }
+
+    $dc  = substr($api_key, $dash + 1);
+    $url = sprintf(
+        'https://%s.api.mailchimp.com/3.0/lists/%s/members',
+        rawurlencode($dc),
+        rawurlencode($list_id)
+    );
+
+    $response = wp_remote_post($url, array(
+        'timeout' => 15,
+        'headers' => array(
+            'Authorization' => 'Basic ' . base64_encode('user:' . $api_key),
+            'Content-Type'  => 'application/json',
+        ),
+        'body' => wp_json_encode(array(
+            'email_address' => $email,
+            'status'        => 'subscribed',
+        )),
+    ));
+
+    if (is_wp_error($response)) {
+        return $response;
+    }
+
+    $code = (int) wp_remote_retrieve_response_code($response);
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+
+    if ($code >= 200 && $code < 300) {
+        return true;
+    }
+
+    if ($code === 400 && is_array($body) && ($body['title'] ?? '') === 'Member Exists') {
+        return true;
+    }
+
+    $detail = is_array($body) && !empty($body['detail'])
+        ? (string) $body['detail']
+        : __('Could not subscribe. Please try again.', 'feedingback');
+
+    return new WP_Error('mailchimp_error', $detail, array('status' => $code >= 400 ? $code : 502));
+}
+
+/**
+ * Headless + theme: mailing list subscribe (MailChimp).
+ */
+function feedingback_handle_mailing_subscribe($email) {
+    $email = sanitize_email($email);
+
+    if (!is_email($email)) {
+        return new WP_Error(
+            'invalid_email',
+            __('Invalid email address.', 'feedingback'),
+            array('status' => 400)
+        );
+    }
+
+    $result = feedingback_mailchimp_subscribe($email);
+
+    if (!is_wp_error($result)) {
+        return array('message' => __('Successfully subscribed!', 'feedingback'));
+    }
+
+    if ($result->get_error_code() === 'mailchimp_not_configured') {
+        $subscribers = get_option('custom_theme_subscribers', array());
+        if (!is_array($subscribers)) {
+            $subscribers = array();
+        }
+        if (!in_array($email, $subscribers, true)) {
+            $subscribers[] = $email;
+            update_option('custom_theme_subscribers', $subscribers);
+        }
+        return array('message' => __('Successfully subscribed!', 'feedingback'));
+    }
+
+    return $result;
+}
+
+function feedingback_register_headless_subscribe_route() {
+    register_rest_route('feedingback/v1', '/subscribe', array(
+        'methods'             => 'POST',
+        'permission_callback' => '__return_true',
+        'callback'            => function ($request) {
+            $email = $request->get_param('email');
+            $result = feedingback_handle_mailing_subscribe($email);
+
+            if (is_wp_error($result)) {
+                return $result;
+            }
+
+            return rest_ensure_response($result);
+        },
+        'args' => array(
+            'email' => array(
+                'required'          => true,
+                'type'              => 'string',
+                'sanitize_callback' => 'sanitize_email',
+            ),
+        ),
+    ));
+}
+add_action('rest_api_init', 'feedingback_register_headless_subscribe_route');
 
 /**
  * SEO Meta Box Callback
@@ -984,23 +1318,29 @@ function custom_theme_customize_register($wp_customize) {
         ),
     ));
 
-    // Press kit file (for "Download press kit" footer link)
-    $wp_customize->add_setting('press_kit_attachment_id', array(
-        'default'           => 0,
-        'sanitize_callback' => 'absint',
+    $wp_customize->add_setting('mailchimp_api_key', array(
+        'default'           => '',
+        'sanitize_callback' => 'sanitize_text_field',
     ));
-    $wp_customize->add_control(new WP_Customize_Media_Control($wp_customize, 'press_kit_attachment_id', array(
-        'label'       => __('Press Kit File', 'feedingback'),
-        'description' => __('Upload the file used for the "Download press kit" footer link (e.g. PDF or ZIP).', 'feedingback'),
+    $wp_customize->add_control('mailchimp_api_key', array(
+        'label'       => __('MailChimp API Key', 'feedingback'),
+        'description' => __('Used for the footer mailing list on the headless site. Format: key-datacenter (e.g. xxxxx-us1).', 'feedingback'),
         'section'     => 'custom_theme_footer_section',
-        'mime_type'   => 'application',
-        'button_labels' => array(
-            'select' => __('Select press kit file', 'feedingback'),
-            'change' => __('Change file', 'feedingback'),
-        ),
-    )));
+        'type'        => 'password',
+    ));
 
-    // Press page (Press and publications) – button links
+    $wp_customize->add_setting('mailchimp_list_id', array(
+        'default'           => '',
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('mailchimp_list_id', array(
+        'label'       => __('MailChimp Audience ID', 'feedingback'),
+        'description' => __('Audience / list ID from MailChimp (Audience → Settings → Audience ID).', 'feedingback'),
+        'section'     => 'custom_theme_footer_section',
+        'type'        => 'text',
+    ));
+
+    // Press page (Upcoming and press) – button links
     $wp_customize->add_section('custom_theme_press_section', array(
         'title'    => __('Press Page', 'feedingback'),
         'priority' => 42,
@@ -1098,20 +1438,14 @@ add_action('wp_enqueue_scripts', 'feedingback_styles_inline_css', 20);
  */
 function custom_theme_handle_subscription() {
     $email = sanitize_email($_POST['email'] ?? '');
-    
-    if (!is_email($email)) {
-        wp_send_json_error(array('message' => 'Invalid email address'));
+    $result = feedingback_handle_mailing_subscribe($email);
+
+    if (is_wp_error($result)) {
+        wp_send_json_error(array('message' => $result->get_error_message()));
         return;
     }
-    
-    // Store subscriber (or integrate with email service)
-    $subscribers = get_option('custom_theme_subscribers', array());
-    if (!in_array($email, $subscribers)) {
-        $subscribers[] = $email;
-        update_option('custom_theme_subscribers', $subscribers);
-    }
-    
-    wp_send_json_success(array('message' => 'Successfully subscribed!'));
+
+    wp_send_json_success($result);
 }
 add_action('wp_ajax_subscribe_email', 'custom_theme_handle_subscription');
 add_action('wp_ajax_nopriv_subscribe_email', 'custom_theme_handle_subscription');

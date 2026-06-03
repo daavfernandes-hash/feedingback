@@ -1,7 +1,7 @@
 <?php
 /**
  * Template Name: Press
- * Template for Press and publications – same position/layout as project template, with Email / CV / Instagram buttons.
+ * Template for Upcoming and press – same position/layout as project template, with Email / CV / Instagram buttons.
  *
  * @package Feedingback
  */

@@ -749,7 +749,7 @@ body.single .site-main {
 }
 
 /* ============================================
-   PRESS AND PUBLICATIONS (above footer)
+   UPCOMING AND PRESS (above footer)
    Structure matches Gagosian “From the Quarterly”: section > title row > carousel > slides
    ============================================ */
 .press-publications-section {
@@ -797,21 +797,47 @@ body.single .site-main {
     padding: 0;
     border: 1px solid rgba(255, 255, 255, 0.5);
     background: transparent;
-    color: #ffffff;
+    color: rgba(255, 255, 255, 0.88);
     cursor: pointer;
     border-radius: 4px;
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 
 .press-arrow:hover,
 .press-arrow:focus {
     background: rgba(255, 255, 255, 0.1);
     border-color: #ffffff;
+    color: #ffffff;
+}
+
+.press-arrow:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.press-arrow:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #ffffff;
+    color: #ffffff;
+    outline: 2px solid rgba(255, 255, 255, 0.6);
+    outline-offset: 2px;
+}
+
+.press-arrow:active {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: #ffffff;
+    color: #ffffff;
 }
 
 .press-arrow svg {
-    width: 24px;
-    height: 24px;
+    width: 15px;
+    height: 15px;
+    display: block;
+    flex-shrink: 0;
+}
+
+.press-arrow svg path {
+    fill: currentColor;
+    transition: fill 0.2s ease, opacity 0.2s ease;
 }
 
 @media (min-width: 768px) {
@@ -847,17 +873,17 @@ body.single .site-main {
 
 .press-publications-heading {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-weight: 300;
-    font-size: 26px;
+    font-weight: 600;
+    font-size: 13px;
     line-height: 1.3;
-    letter-spacing: -0.26px;
+    letter-spacing: -0.13px;
     color: #ffffff;
     margin: 0;
 }
 
 @media (min-width: 768px) {
     .press-publications-heading {
-        font-size: 28px;
+        font-size: 14px;
         flex-shrink: 0;
     }
 }
@@ -2468,7 +2494,7 @@ span.project-nav-icon {
     }
     
     .press-publications-heading {
-        font-size: 22px;
+        font-size: 11px;
         line-height: 1.2;
         width: auto;
     }

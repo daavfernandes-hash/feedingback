@@ -1,0 +1,39 @@
+# Local WordPress preview + Feedingback theme (hot-reloads from this folder).
+# Usage: docker compose up -d
+# Then: ./scripts/preview-with-demo.sh
+# Site: http://localhost:8080  (admin admin / admin)
+services:
+  db:
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+      MYSQL_ROOT_PASSWORD: rootpass
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  wordpress:
+    image: wordpress:latest
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      # This repo = theme folder "feedingback"
+      - ./:/var/www/html/wp-content/themes/feedingback
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

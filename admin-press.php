@@ -1,6 +1,6 @@
 <?php
 /**
- * Press and publications admin – add, order, remove items for the section above the footer.
+ * Upcoming and press admin – add, order, remove items for the section above the footer.
  *
  * @package Feedingback
  */
@@ -47,7 +47,7 @@ function feedingback_render_press_page() {
     ?>
     <div class="wrap">
         <h1><?php esc_html_e('Press cards', 'feedingback'); ?></h1>
-        <p><?php esc_html_e('Manage the cards on the "Press and publications" strip above the footer. Drag to reorder.', 'feedingback'); ?></p>
+        <p><?php esc_html_e('Manage the cards on the "Upcoming and press" strip above the footer. Drag to reorder.', 'feedingback'); ?></p>
 
         <form method="post" action="">
             <?php wp_nonce_field('feedingback_press_save', 'feedingback_press_nonce'); ?>
@@ -76,28 +76,9 @@ function feedingback_render_press_page() {
                                     <label style="display: block; font-weight: 600; margin-bottom: 4px;"><?php esc_html_e('Title', 'feedingback'); ?></label>
                                     <input type="text" name="press_publications_items[<?php echo (int) $index; ?>][title]" value="<?php echo esc_attr($item['title'] ?? ''); ?>" class="widefat" placeholder="<?php esc_attr_e('e.g. Article title', 'feedingback'); ?>">
                                 </p>
-                                <p style="margin: 0 0 8px;">
+                                <p style="margin: 0;">
                                     <label style="display: block; font-weight: 600; margin-bottom: 4px;"><?php esc_html_e('URL', 'feedingback'); ?></label>
                                     <input type="url" name="press_publications_items[<?php echo (int) $index; ?>][url]" value="<?php echo esc_attr($item['url'] ?? ''); ?>" class="widefat" placeholder="https://">
-                                </p>
-                                <p style="margin: 0 0 8px;">
-                                    <label style="display: block; font-weight: 600; margin-bottom: 4px;"><?php esc_html_e('Image position', 'feedingback'); ?></label>
-                                    <select name="press_publications_items[<?php echo (int) $index; ?>][image_position]" class="widefat">
-                                        <option value="top" <?php selected(($item['image_position'] ?? 'top'), 'top'); ?>><?php esc_html_e('Top', 'feedingback'); ?></option>
-                                        <option value="bottom" <?php selected(($item['image_position'] ?? ''), 'bottom'); ?>><?php esc_html_e('Bottom', 'feedingback'); ?></option>
-                                    </select>
-                                </p>
-                                <p style="margin: 0 0 8px;">
-                                    <label style="display: block; font-weight: 600; margin-bottom: 4px;"><?php esc_html_e('Description (optional)', 'feedingback'); ?></label>
-                                    <textarea name="press_publications_items[<?php echo (int) $index; ?>][description]" rows="2" class="widefat" placeholder="<?php esc_attr_e('Short summary or excerpt', 'feedingback'); ?>"><?php echo esc_textarea($item['description'] ?? ''); ?></textarea>
-                                </p>
-                                <p style="margin: 0 0 8px;">
-                                    <label style="display: block; font-weight: 600; margin-bottom: 4px;"><?php esc_html_e('Publication (optional)', 'feedingback'); ?></label>
-                                    <input type="text" name="press_publications_items[<?php echo (int) $index; ?>][publication]" value="<?php echo esc_attr($item['publication'] ?? ''); ?>" class="widefat" placeholder="<?php esc_attr_e('e.g. The Quarterly', 'feedingback'); ?>">
-                                </p>
-                                <p style="margin: 0;">
-                                    <label style="display: block; font-weight: 600; margin-bottom: 4px;"><?php esc_html_e('Date (optional)', 'feedingback'); ?></label>
-                                    <input type="text" name="press_publications_items[<?php echo (int) $index; ?>][date]" value="<?php echo esc_attr($item['date'] ?? ''); ?>" class="widefat" placeholder="<?php esc_attr_e('e.g. 2024', 'feedingback'); ?>">
                                 </p>
                             </div>
                             <div style="flex: 0 0 auto; align-self: flex-end;">
@@ -174,17 +155,8 @@ function feedingback_render_press_page() {
                 '<div style="flex:1;min-width:200px;">' +
                 '<p style="margin:0 0 8px;"><label style="display:block;font-weight:600;margin-bottom:4px;"><?php echo esc_js(__('Title', 'feedingback')); ?></label>' +
                 '<input type="text" name="press_publications_items[' + itemIndex + '][title]" value="" class="widefat" placeholder="<?php echo esc_js(__('e.g. Article title', 'feedingback')); ?>"></p>' +
-                '<p style="margin:0 0 8px;"><label style="display:block;font-weight:600;margin-bottom:4px;"><?php echo esc_js(__('URL', 'feedingback')); ?></label>' +
+                '<p style="margin:0;"><label style="display:block;font-weight:600;margin-bottom:4px;"><?php echo esc_js(__('URL', 'feedingback')); ?></label>' +
                 '<input type="url" name="press_publications_items[' + itemIndex + '][url]" value="" class="widefat" placeholder="https://"></p>' +
-                '<p style="margin:0 0 8px;"><label style="display:block;font-weight:600;margin-bottom:4px;"><?php echo esc_js(__('Image position', 'feedingback')); ?></label>' +
-                '<select name="press_publications_items[' + itemIndex + '][image_position]" class="widefat">' +
-                '<option value="top"><?php echo esc_js(__('Top', 'feedingback')); ?></option><option value="bottom"><?php echo esc_js(__('Bottom', 'feedingback')); ?></option></select></p>' +
-                '<p style="margin:0 0 8px;"><label style="display:block;font-weight:600;margin-bottom:4px;"><?php echo esc_js(__('Description (optional)', 'feedingback')); ?></label>' +
-                '<textarea name="press_publications_items[' + itemIndex + '][description]" rows="2" class="widefat" placeholder="<?php echo esc_js(__('Short summary or excerpt', 'feedingback')); ?>"></textarea></p>' +
-                '<p style="margin:0 0 8px;"><label style="display:block;font-weight:600;margin-bottom:4px;"><?php echo esc_js(__('Publication (optional)', 'feedingback')); ?></label>' +
-                '<input type="text" name="press_publications_items[' + itemIndex + '][publication]" value="" class="widefat" placeholder="<?php echo esc_js(__('e.g. The Quarterly', 'feedingback')); ?>"></p>' +
-                '<p style="margin:0;"><label style="display:block;font-weight:600;margin-bottom:4px;"><?php echo esc_js(__('Date (optional)', 'feedingback')); ?></label>' +
-                '<input type="text" name="press_publications_items[' + itemIndex + '][date]" value="" class="widefat" placeholder="<?php echo esc_js(__('e.g. 2024', 'feedingback')); ?>"></p>' +
                 '</div>' +
                 '<div style="flex:0 0 auto;align-self:flex-end;">' +
                 '<button type="button" class="button button-link-delete press-item-remove"><?php echo esc_js(__('Remove', 'feedingback')); ?></button>' +
@@ -207,21 +179,13 @@ function feedingback_save_press_items() {
             $title = sanitize_text_field($item['title'] ?? '');
             $url = esc_url_raw($item['url'] ?? '');
             $image_id = isset($item['image_id']) ? absint($item['image_id']) : 0;
-            $description = sanitize_textarea_field($item['description'] ?? '');
-            $publication = sanitize_text_field($item['publication'] ?? '');
-            $date = sanitize_text_field($item['date'] ?? '');
             if ($title === '' && $url === '' && $image_id === 0) {
                 continue;
             }
-            $image_position = isset($item['image_position']) && $item['image_position'] === 'bottom' ? 'bottom' : 'top';
             $items[] = array(
-                'title'          => $title,
-                'url'            => $url,
-                'image_id'       => $image_id,
-                'image_position' => $image_position,
-                'description'    => $description,
-                'publication'     => $publication,
-                'date'           => $date,
+                'title'    => $title,
+                'url'      => $url,
+                'image_id' => $image_id,
             );
         }
     }
