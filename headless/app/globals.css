@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #000000;
+  --color-muted: #999999;
+  --color-accent: #000000;
+  --color-ink: #000000;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label:has(input[type="checkbox"]),
+  label:has(input[type="radio"]) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Typography system                                                          */
+/* Single source of truth for all text styles. View them at /styleguide.      */
+/* -------------------------------------------------------------------------- */
+@layer components {
+  /* Footer / section heading — e.g. "Biography" */
+  .type-heading {
+    font-family: var(--font-sans);
+    font-size: 1.125rem; /* 18px */
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* Quiet section label — e.g. "Projects" */
+  .type-label {
+    font-family: var(--font-sans);
+    font-size: 1.125rem; /* 18px */
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+
+  /* Navigation links */
+  .type-nav {
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14px */
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  /* Body copy — biography paragraphs */
+  .type-body {
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14px */
+    font-weight: 400;
+    line-height: 1.5rem; /* 24px */
+  }
+
+  /* Intro paragraph under the logo (16px) */
+  .type-body-intro {
+    font-family: var(--font-sans);
+    font-size: 1rem; /* 16px */
+    font-weight: 400;
+    line-height: 1.5rem; /* 24px */
+  }
+
+  /* Project card title */
+  .type-project-title {
+    font-family: var(--font-sans);
+    font-size: 1.375rem; /* 22px */
+    font-weight: 400;
+    line-height: 1.375rem; /* 22px */
+  }
+
+  /* Project meta — year */
+  .type-meta {
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14px */
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+
+  /* Project category tags (DM Mono) */
+  .type-category {
+    font-family: var(--font-mono);
+    font-size: 0.75rem; /* 12px */
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+
+  /* Fine print — copyright */
+  .type-caption {
+    font-family: var(--font-sans);
+    font-size: 0.75rem; /* 12px */
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Mobile type adjustments (< 640px)                                       */
+  /* Tightens the larger styles so headings/titles read well on small        */
+  /* screens; body/meta/category sizes are already mobile-friendly.          */
+  /* ---------------------------------------------------------------------- */
+  @media (max-width: 639px) {
+    .type-heading {
+      font-size: 1rem; /* 16px */
+    }
+
+    .type-label {
+      font-size: 1rem; /* 16px */
+    }
+  }
+
+  .press-publications-strip {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .press-publications-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Biography page — matches Figma / WP content-page-content */
+  .biography-content {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--color-foreground);
+  }
+
+  .biography-content p {
+    margin-bottom: 1.5rem;
+  }
+
+  .biography-content p:last-child {
+    margin-bottom: 0;
+  }
+
+  .biography-content a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: opacity 0.2s ease;
+  }
+
+  .biography-content a:hover,
+  .biography-content a:focus-visible {
+    opacity: 0.85;
+  }
+
+  /* Project modal — WordPress content HTML (matches biography body text) */
+  .project-modal-content {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--color-foreground);
+  }
+
+  .project-modal-content p {
+    margin-bottom: 1.5rem;
+  }
+
+  .project-modal-content p:last-child {
+    margin-bottom: 0;
+  }
+
+  .project-modal-content a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: opacity 0.2s ease;
+  }
+
+  .project-modal-content a:hover,
+  .project-modal-content a:focus-visible {
+    opacity: 0.85;
+  }
+
+  .project-modal-content img {
+    max-width: 100%;
+    height: auto;
+  }
+}
