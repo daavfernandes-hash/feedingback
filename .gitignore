@@ -1,0 +1,24 @@
+# Bundled local WordPress (theme lives at repo root; use docker-compose mount)
+app/public/
+
+# Local runtime / hosting config
+logs/
+conf/
+
+# Theme zip for WP upload (build locally)
+feedingback-theme.zip
+
+# macOS
+.DS_Store
+
+# Env secrets
+.env
+.env.local
+headless/.env.local
+
+# Editor / agent debug
+headless/.cursor/
+
+# Accidental timestamped file copies
+* 10.*pm.md
+* 10.*pm.php
