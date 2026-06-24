@@ -22,7 +22,7 @@ export default async function BiographyPage() {
       <main className="flex-1" aria-label="Biography">
         <BiographyContent {...biography} />
       </main>
-      <SiteFooter press={press} />
+      <SiteFooter press={press} activeHref="/biography" />
     </div>
   );
 }

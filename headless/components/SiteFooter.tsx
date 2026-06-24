@@ -6,6 +6,7 @@ import { MailingListForm } from "./MailingListForm";
 import { PressKitBridge } from "./PressKitBridge";
 import { PressKitButton } from "./PressKitButton";
 import { PressPublications } from "./PressPublications";
+import { ContactMenu } from "./ContactMenu";
 
 function ExternalArrow() {
   return (
@@ -22,10 +23,13 @@ function ExternalArrow() {
   );
 }
 
-function FooterLink({ item }: { item: NavItem }) {
+function FooterLink({ item, active = false }: { item: NavItem; active?: boolean }) {
   const isExternal = item.href.startsWith("http");
-  const className =
-    "type-nav inline-flex cursor-pointer items-center gap-0.5 text-white/90 transition-colors hover:text-white hover:underline underline-offset-2";
+  const className = `type-nav inline-flex cursor-pointer items-center gap-0.5 rounded px-3 py-1.5 transition-colors ${
+    active
+      ? "bg-white/15 text-white"
+      : "text-white/90 hover:bg-white/10 hover:text-white"
+  }`;
 
   const content = (
     <>
@@ -85,15 +89,27 @@ function FooterPanelButton({
   return <span className={className}>{content}</span>;
 }
 
-export function SiteFooter({ press }: { press: PressFooterData }) {
+// WordPress stores footer hrefs with a trailing slash (e.g. "/biography/"),
+// so normalize before comparing to the route's activeHref ("/biography").
+function normalizeHref(href: string) {
+  return href.replace(/\/+$/, "") || "/";
+}
+
+export function SiteFooter({
+  press,
+  activeHref = "/",
+}: {
+  press: PressFooterData;
+  activeHref?: string;
+}) {
   return (
     <footer
       id="biography"
-      className="mt-16 scroll-mt-8 bg-ink text-white"
+      className="mt-16 scroll-mt-8 text-white"
     >
       <div className="relative flex min-h-[490px] flex-col lg:flex-row lg:items-stretch">
-        {/* Press and publications — black; images may extend under grey panel */}
-        <section className="relative z-0 flex min-h-[490px] min-w-0 flex-1 flex-col px-6 py-8 sm:px-10">
+        {/* Press and publications */}
+        <section className="relative z-0 flex min-h-[490px] min-w-0 flex-1 flex-col bg-[#2B2B2B] px-6 py-8 sm:px-10">
           <PressPublications items={press.publications} />
 
           <p className="type-caption relative z-10 mt-auto shrink-0 pt-6 text-left text-white/70">
@@ -143,10 +159,18 @@ export function SiteFooter({ press }: { press: PressFooterData }) {
           />
 
           {press.footerLinks.length > 0 ? (
-            <nav className="mt-auto flex shrink-0 flex-wrap gap-6 pt-6">
-              {press.footerLinks.map((item) => (
-                <FooterLink key={item.label} item={item} />
-              ))}
+            <nav className="mt-auto -ml-3 flex shrink-0 flex-wrap gap-1 pt-6">
+              {press.footerLinks.map((item) =>
+                item.label === "Contact" ? (
+                  <ContactMenu key={item.label} variant="footer" />
+                ) : (
+                  <FooterLink
+                    key={item.label}
+                    item={item}
+                    active={normalizeHref(item.href) === normalizeHref(activeHref)}
+                  />
+                ),
+              )}
             </nav>
           ) : null}
         </section>

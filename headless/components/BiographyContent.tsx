@@ -6,7 +6,7 @@ export function BiographyContent({ html, heroImage }: BiographyPageData) {
 
   return (
     <article className="pb-16 pt-8 sm:pt-10">
-      <div className="mx-auto -mt-[143px] w-full max-w-[1300px] px-6 sm:px-10">
+      <div className="relative z-20 mx-auto -mt-[85px] w-full max-w-[1300px] px-6 sm:-mt-[143px] sm:px-10">
         <Image
           src={heroImage.url}
           alt={heroImage.alt}

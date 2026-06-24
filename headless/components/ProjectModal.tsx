@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,8 +13,32 @@ import { useCloseProjectModal } from "./useCloseProjectModal";
 const categoryButtonClass =
   "cursor-pointer transition-colors hover:text-black hover:underline active:text-black active:underline";
 
+// Larger 44px tap targets on mobile (Apple/Material minimum), back to the
+// compact 24px control on sm+. The icon glyph itself stays 24px either way.
 const projectNavControlClass =
-  "inline-flex h-6 w-6 shrink-0 items-center justify-center transition-colors hover:text-muted";
+  "inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-foreground transition-colors hover:text-muted sm:h-6 sm:w-6";
+
+const projectNavControlDisabledClass =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center text-zinc-300 sm:h-6 sm:w-6";
+
+const NAV_ICON_SIZE = 24;
+const NAV_ARROWS_ICON_SIZE = Math.round(NAV_ICON_SIZE * 1.07);
+
+function ProjectNavIcon({
+  name,
+  size = NAV_ICON_SIZE,
+}: {
+  name: string;
+  size?: number;
+}) {
+  return (
+    <Icon
+      name={name}
+      size={size}
+      className="flex h-6 w-6 items-center justify-center leading-none"
+    />
+  );
+}
 
 export function ProjectModal({
   project,
@@ -31,6 +55,33 @@ export function ProjectModal({
   const nextSlug = hasNext ? projects[index + 1].slug : null;
   const { toggleCategory } = useProjectFilters();
   const closeProject = useCloseProjectModal();
+  const [copied, setCopied] = useState(false);
+
+  // Reset the "Link copied!" message when navigating to a different project
+  // (the modal instance is reused across projects). Done during render rather
+  // than in an effect to avoid cascading re-renders.
+  const [copiedSlug, setCopiedSlug] = useState(project.slug);
+  if (copiedSlug !== project.slug) {
+    setCopiedSlug(project.slug);
+    if (copied) setCopied(false);
+  }
+
+  const getProjectUrl = useCallback(
+    () => `${window.location.origin}/project/${project.slug}`,
+    [project.slug],
+  );
+
+  const handleCopyLink = useCallback(async () => {
+    const url = getProjectUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.prompt("Copy link:", url);
+      return;
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }, [getProjectUrl]);
 
   const handleCategoryClick = useCallback(
     (slug: string) => {
@@ -50,7 +101,9 @@ export function ProjectModal({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") closeProject();
+      if (e.key === "Escape") {
+        closeProject();
+      }
       if (e.key === "ArrowLeft" && prevSlug) router.push(`/project/${prevSlug}`);
       if (e.key === "ArrowRight" && nextSlug) router.push(`/project/${nextSlug}`);
     }
@@ -85,62 +138,78 @@ export function ProjectModal({
               </Link>
               <h1
                 id="project-modal-title"
-                className="type-heading mt-6 max-w-[42rem] text-[1.25rem] font-normal leading-snug sm:text-[1.5rem]"
+                className="type-heading mt-8 max-w-[42rem] text-[1.25rem] font-normal leading-snug sm:mt-6 sm:text-[1.5rem]"
               >
                 {project.title}
               </h1>
+              {project.year ? (
+                <p className="type-meta mt-2 tabular-nums">{project.year}</p>
+              ) : null}
             </div>
 
-            <div className="shrink-0 text-right text-foreground">
-              <div className="mb-4 inline-flex translate-x-[10px] items-center justify-end">
-                {hasPrev ? (
-                  <Link
-                    href={`/project/${prevSlug}`}
-                    className={projectNavControlClass}
-                    aria-label="Previous project"
-                  >
-                    <Icon name="chevron_left" size={24} />
-                  </Link>
-                ) : (
-                  <span
-                    className={`${projectNavControlClass} text-zinc-300`}
-                    aria-hidden
-                  >
-                    <Icon name="chevron_left" size={24} />
-                  </span>
-                )}
+            <div className="absolute right-0 top-0 shrink-0 text-foreground sm:static">
+              <div className="inline-flex items-center justify-end gap-4">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    closeProject();
+                    void handleCopyLink();
                   }}
-                  className={`${projectNavControlClass} cursor-pointer text-foreground`}
-                  aria-label="Close project"
+                  className={`-translate-y-[3px] ${
+                    copied
+                      ? "inline-flex h-6 shrink-0 items-center justify-center whitespace-nowrap text-foreground"
+                      : projectNavControlClass
+                  }`}
+                  aria-label="Copy link to project"
                 >
-                  <Icon name="close" size={24} />
+                  {copied ? (
+                    <span className="type-meta">Link copied!</span>
+                  ) : (
+                    <ProjectNavIcon name="link_2" />
+                  )}
                 </button>
-                {hasNext ? (
-                  <Link
-                    href={`/project/${nextSlug}`}
+                <div className="inline-flex -translate-y-1 items-center sm:gap-2">
+                  {hasPrev ? (
+                    <Link
+                      href={`/project/${prevSlug}`}
+                      className={projectNavControlClass}
+                      aria-label="Previous project"
+                    >
+                      <ProjectNavIcon name="chevron_left" size={NAV_ARROWS_ICON_SIZE} />
+                    </Link>
+                  ) : (
+                    <span className={projectNavControlDisabledClass} aria-hidden>
+                      <ProjectNavIcon name="chevron_left" size={NAV_ARROWS_ICON_SIZE} />
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      closeProject();
+                    }}
                     className={projectNavControlClass}
-                    aria-label="Next project"
+                    aria-label="Close project"
                   >
-                    <Icon name="chevron_right" size={24} />
-                  </Link>
-                ) : (
-                  <span
-                    className={`${projectNavControlClass} text-zinc-300`}
-                    aria-hidden
-                  >
-                    <Icon name="chevron_right" size={24} />
-                  </span>
-                )}
+                    <ProjectNavIcon name="close" size={NAV_ARROWS_ICON_SIZE} />
+                  </button>
+                  {hasNext ? (
+                    <Link
+                      href={`/project/${nextSlug}`}
+                      className={projectNavControlClass}
+                      aria-label="Next project"
+                    >
+                      <ProjectNavIcon name="chevron_right" size={NAV_ARROWS_ICON_SIZE} />
+                    </Link>
+                  ) : (
+                    <span className={projectNavControlDisabledClass} aria-hidden>
+                      <ProjectNavIcon name="chevron_right" size={NAV_ARROWS_ICON_SIZE} />
+                    </span>
+                  )}
+                </div>
               </div>
-              {project.year ? (
-                <p className="type-meta tabular-nums">{project.year}</p>
-              ) : null}
             </div>
           </header>
         </div>

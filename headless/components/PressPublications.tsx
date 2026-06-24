@@ -27,7 +27,9 @@ function PressImage({
           ? "block h-[280px] w-auto max-w-none object-contain"
           : "block h-[175px] w-auto max-w-none object-contain opacity-20 group-hover/card:opacity-40"
       }
-      unoptimized={item.image.url.includes("localhost")}
+      // Deliver the WordPress press-card image untouched (no Next.js
+      // re-compression/format conversion) so its pixel quality is preserved.
+      unoptimized
     />
   );
 

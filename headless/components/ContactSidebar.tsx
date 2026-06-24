@@ -100,6 +100,9 @@ export function ContactSidebar() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            <p className="type-body text-foreground">
+              For bookings, press and enquiries reach out to me directly.
+            </p>
             <Field label="First name" name="firstName" required />
             <Field label="Last name" name="lastName" required />
             <Field label="Email" name="email" type="email" required />
