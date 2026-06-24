@@ -18,7 +18,7 @@ export async function HomePage() {
         <Intro />
         <ProjectsGrid projects={projects} categories={categories} />
       </main>
-      <SiteFooter press={press} />
+      <SiteFooter press={press} activeHref="/" />
     </>
   );
 }

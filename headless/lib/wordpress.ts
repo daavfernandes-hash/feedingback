@@ -236,7 +236,7 @@ function mapProjectDetail(raw: RawPortfolio): ProjectDetail {
 async function wpFetch<T>(path: string): Promise<T | null> {
   const url = `${API_URL}${path}`;
   try {
-    const res = await fetch(url, { next: { revalidate: 60 } });
+    const res = await fetch(url, { next: { revalidate: 60, tags: ["wordpress"] } });
     if (!res.ok) {
       console.error(`WordPress API ${res.status} for ${url}`);
       return null;

@@ -17,6 +17,8 @@ require_once get_template_directory() . '/inc/debug.php';
 // SEO and AI/crawler optimisation (canonical, meta, OG, Twitter, JSON-LD)
 require_once get_template_directory() . '/inc/seo-ai.php';
 require_once get_template_directory() . '/inc/portfolio-media.php';
+// On-demand revalidation: ping the headless frontend when content changes
+require_once get_template_directory() . '/inc/revalidation.php';
 // Include Footer Content Manager
 require_once get_template_directory() . '/admin-footer-content.php';
 require_once get_template_directory() . '/admin-press.php';

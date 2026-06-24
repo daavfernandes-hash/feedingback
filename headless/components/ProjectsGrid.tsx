@@ -127,7 +127,11 @@ export function ProjectsGrid({
               setOpen((v) => !v);
             }
           }}
-          className="flex cursor-pointer items-center justify-between bg-zinc-100 px-4 py-2.5 select-none"
+          className={`flex cursor-pointer items-center justify-between bg-zinc-100 px-4 py-2.5 select-none ${
+            activeCount > 0
+              ? "rounded-[3px] [outline:1px_solid_#000] [outline-offset:1px]"
+              : ""
+          }`}
         >
           <span className="type-nav text-foreground">Filter by</span>
 
@@ -145,7 +149,7 @@ export function ProjectsGrid({
                   reset();
                 }}
                 aria-label="Reset filters"
-                className="flex items-center text-muted transition-colors hover:text-foreground"
+                className="flex items-center text-foreground transition-colors hover:text-muted"
               >
                 <Icon name="undo" size={24} />
               </button>

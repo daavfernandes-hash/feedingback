@@ -1,17 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, DM_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AppProviders } from "@/components/AppProviders";
 
-const inter = Inter({
+// Self-hosted to avoid a render-blocking fetch to Google Fonts.
+// Files sourced from Fontsource (Inter variable + DM Mono 400/500).
+const inter = localFont({
   variable: "--font-inter",
-  subsets: ["latin"],
+  display: "swap",
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
 });
 
-const dmMono = DM_Mono({
+const dmMono = localFont({
   variable: "--font-dm-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  display: "swap",
+  src: [
+    { path: "./fonts/dm-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/dm-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+  ],
 });
 
 export const metadata: Metadata = {
