@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Add Press cards submenu under Portfolio
+ * Add Press cards submenu under Projects
  */
 function feedingback_add_press_menu() {
     add_submenu_page(

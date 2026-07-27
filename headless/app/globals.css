@@ -39,94 +39,146 @@ body {
 /* Single source of truth for all text styles. View them at /styleguide.      */
 /* -------------------------------------------------------------------------- */
 @layer components {
-  /* Footer / section heading — e.g. "Biography" */
+  /*
+   * Type styles read CSS variables injected from Appearance → Fonts
+   * (WordPress /feedingback/v1/fonts). Fallbacks match the previous defaults.
+   */
   .type-heading {
-    font-family: var(--font-sans);
-    font-size: 1.125rem; /* 18px */
-    font-weight: 500;
-    line-height: 1.4;
+    font-family: var(--type-heading-family, var(--font-sans));
+    font-size: var(--type-heading-size, 1.125rem);
+    font-weight: var(--type-heading-weight, 500);
+    line-height: var(--type-heading-line-height, 1.4);
+    letter-spacing: var(--type-heading-letter-spacing, normal);
+    color: var(--type-heading-color, inherit);
   }
 
-  /* Quiet section label — e.g. "Projects" */
   .type-label {
-    font-family: var(--font-sans);
-    font-size: 1.125rem; /* 18px */
-    font-weight: 400;
-    line-height: 1.4;
-    color: var(--color-muted);
+    font-family: var(--type-label-family, var(--font-sans));
+    font-size: var(--type-label-size, 1.125rem);
+    font-weight: var(--type-label-weight, 400);
+    line-height: var(--type-label-line-height, 1.4);
+    letter-spacing: var(--type-label-letter-spacing, normal);
+    color: var(--type-label-color, var(--color-muted));
   }
 
-  /* Navigation links */
   .type-nav {
-    font-family: var(--font-sans);
-    font-size: 0.875rem; /* 14px */
-    font-weight: 400;
-    line-height: 1.4;
+    font-family: var(--type-nav-family, var(--font-sans));
+    font-size: var(--type-nav-size, 0.875rem);
+    font-weight: var(--type-nav-weight, 400);
+    line-height: var(--type-nav-line-height, 1.4);
+    letter-spacing: var(--type-nav-letter-spacing, normal);
+    color: var(--type-nav-color, inherit);
   }
 
-  /* Body copy — biography paragraphs */
   .type-body {
-    font-family: var(--font-sans);
-    font-size: 0.875rem; /* 14px */
-    font-weight: 400;
-    line-height: 1.5rem; /* 24px */
+    font-family: var(--type-body-family, var(--font-sans));
+    font-size: var(--type-body-size, 0.875rem);
+    font-weight: var(--type-body-weight, 400);
+    line-height: var(--type-body-line-height, 1.5rem);
+    letter-spacing: var(--type-body-letter-spacing, normal);
+    color: var(--type-body-color, inherit);
   }
 
-  /* Intro paragraph under the logo (16px) */
   .type-body-intro {
-    font-family: var(--font-sans);
-    font-size: 1rem; /* 16px */
-    font-weight: 400;
-    line-height: 1.5rem; /* 24px */
+    font-family: var(--type-body-intro-family, var(--font-sans));
+    font-size: var(--type-body-intro-size, 1rem);
+    font-weight: var(--type-body-intro-weight, 400);
+    line-height: var(--type-body-intro-line-height, 1.5rem);
+    letter-spacing: var(--type-body-intro-letter-spacing, normal);
+    color: var(--type-body-intro-color, inherit);
   }
 
-  /* Project card title */
   .type-project-title {
-    font-family: var(--font-sans);
-    font-size: 1.375rem; /* 22px */
-    font-weight: 400;
-    line-height: 1.375rem; /* 22px */
+    font-family: var(--type-project-title-family, var(--font-sans));
+    font-size: var(--type-project-title-size, 1.375rem);
+    font-weight: var(--type-project-title-weight, 400);
+    line-height: var(--type-project-title-line-height, 1.375rem);
+    letter-spacing: var(--type-project-title-letter-spacing, normal);
+    color: var(--type-project-title-color, inherit);
   }
 
-  /* Project meta — year */
   .type-meta {
-    font-family: var(--font-sans);
-    font-size: 0.875rem; /* 14px */
-    font-weight: 400;
-    line-height: 1.4;
-    color: var(--color-muted);
+    font-family: var(--type-meta-family, var(--font-sans));
+    font-size: var(--type-meta-size, 0.875rem);
+    font-weight: var(--type-meta-weight, 400);
+    line-height: var(--type-meta-line-height, 1.4);
+    letter-spacing: var(--type-meta-letter-spacing, normal);
+    color: var(--type-meta-color, var(--color-muted));
   }
 
-  /* Project category tags (DM Mono) */
   .type-category {
-    font-family: var(--font-mono);
-    font-size: 0.75rem; /* 12px */
-    font-weight: 400;
-    line-height: 1.4;
-    color: var(--color-muted);
+    font-family: var(--type-category-family, var(--font-mono));
+    font-size: var(--type-category-size, 0.75rem);
+    font-weight: var(--type-category-weight, 400);
+    line-height: var(--type-category-line-height, 1.4);
+    letter-spacing: var(--type-category-letter-spacing, normal);
+    color: var(--type-category-color, var(--color-muted));
   }
 
-  /* Fine print — copyright */
   .type-caption {
-    font-family: var(--font-sans);
-    font-size: 0.75rem; /* 12px */
-    font-weight: 400;
-    line-height: 1.4;
-    letter-spacing: 0.02em;
+    font-family: var(--type-caption-family, var(--font-sans));
+    font-size: var(--type-caption-size, 0.75rem);
+    font-weight: var(--type-caption-weight, 400);
+    line-height: var(--type-caption-line-height, 1.4);
+    letter-spacing: var(--type-caption-letter-spacing, 0.02em);
+    color: var(--type-caption-color, inherit);
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* Mobile type adjustments (< 640px)                                       */
-  /* Tightens the larger styles so headings/titles read well on small        */
-  /* screens; body/meta/category sizes are already mobile-friendly.          */
-  /* ---------------------------------------------------------------------- */
+  .intro-content p {
+    margin: 0;
+  }
+
+  .intro-content p + p {
+    margin-top: 0.75rem;
+  }
+
   @media (max-width: 639px) {
     .type-heading {
-      font-size: 1rem; /* 16px */
+      font-size: var(--type-heading-size-mobile, 1rem);
     }
 
     .type-label {
-      font-size: 1rem; /* 16px */
+      font-size: var(--type-label-size-mobile, 1rem);
+    }
+
+    .type-nav {
+      font-size: var(--type-nav-size-mobile, var(--type-nav-size, 0.875rem));
+    }
+
+    .type-body {
+      font-size: var(--type-body-size-mobile, var(--type-body-size, 0.875rem));
+    }
+
+    .type-body-intro {
+      font-size: var(
+        --type-body-intro-size-mobile,
+        var(--type-body-intro-size, 1rem)
+      );
+    }
+
+    .type-project-title {
+      font-size: var(
+        --type-project-title-size-mobile,
+        var(--type-project-title-size, 1.375rem)
+      );
+    }
+
+    .type-meta {
+      font-size: var(--type-meta-size-mobile, var(--type-meta-size, 0.875rem));
+    }
+
+    .type-category {
+      font-size: var(
+        --type-category-size-mobile,
+        var(--type-category-size, 0.75rem)
+      );
+    }
+
+    .type-caption {
+      font-size: var(
+        --type-caption-size-mobile,
+        var(--type-caption-size, 0.75rem)
+      );
     }
   }
 
@@ -141,11 +193,12 @@ body {
 
   /* Biography page — matches Figma / WP content-page-content */
   .biography-content {
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    font-weight: 400;
-    line-height: 1.6;
-    color: var(--color-foreground);
+    font-family: var(--type-content-family, var(--font-sans));
+    font-size: var(--type-content-size, 1rem);
+    font-weight: var(--type-content-weight, 400);
+    line-height: var(--type-content-line-height, 1.6);
+    letter-spacing: var(--type-content-letter-spacing, normal);
+    color: var(--type-content-color, var(--color-foreground));
   }
 
   .biography-content p {
@@ -170,11 +223,12 @@ body {
 
   /* Project modal — WordPress content HTML (matches biography body text) */
   .project-modal-content {
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    font-weight: 400;
-    line-height: 1.6;
-    color: var(--color-foreground);
+    font-family: var(--type-content-family, var(--font-sans));
+    font-size: var(--type-content-size, 1rem);
+    font-weight: var(--type-content-weight, 400);
+    line-height: var(--type-content-line-height, 1.6);
+    letter-spacing: var(--type-content-letter-spacing, normal);
+    color: var(--type-content-color, var(--color-foreground));
   }
 
   .project-modal-content p {

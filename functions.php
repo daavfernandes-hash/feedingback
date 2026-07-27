@@ -22,6 +22,8 @@ require_once get_template_directory() . '/inc/revalidation.php';
 // Include Footer Content Manager
 require_once get_template_directory() . '/admin-footer-content.php';
 require_once get_template_directory() . '/admin-press.php';
+// Appearance → Fonts (headless typography)
+require_once get_template_directory() . '/admin-fonts.php';
 
 /**
  * Theme Setup
@@ -169,6 +171,50 @@ add_action('after_switch_theme', 'feedingback_ensure_biography_page');
 add_action('init', 'feedingback_ensure_biography_page_on_boot', 25);
 
 /**
+ * Default homepage intro (headless site intro under the logo).
+ *
+ * @return string
+ */
+function feedingback_default_homepage_content() {
+    return '<p>Kusum Normoyle is an Australian Noise musician and contemporary artist. She works in performance, video, installation and recording. Her experimental, non-linguistic, voice-body and it’s relation with audio amplification, are the primary source of her work. She’s presented in numerous national and international exhibitions and institutions.</p>';
+}
+
+/**
+ * Create the Homepage page for headless intro copy (slug: homepage).
+ *
+ * @return int Page ID, or 0 on failure.
+ */
+function feedingback_ensure_homepage_page() {
+    $existing = get_page_by_path('homepage');
+    if ($existing) {
+        return (int) $existing->ID;
+    }
+
+    $page_id = wp_insert_post(array(
+        'post_title'   => 'Homepage',
+        'post_name'    => 'homepage',
+        'post_status'  => 'publish',
+        'post_type'    => 'page',
+        'post_content' => feedingback_default_homepage_content(),
+    ), true);
+
+    if (is_wp_error($page_id) || !$page_id) {
+        return 0;
+    }
+
+    return (int) $page_id;
+}
+
+function feedingback_ensure_homepage_page_on_boot() {
+    if (get_page_by_path('homepage')) {
+        return;
+    }
+    feedingback_ensure_homepage_page();
+}
+add_action('after_switch_theme', 'feedingback_ensure_homepage_page');
+add_action('init', 'feedingback_ensure_homepage_page_on_boot', 25);
+
+/**
  * Enqueue Styles and Scripts
  */
 function custom_theme_scripts() {
@@ -211,11 +257,13 @@ add_action('wp_enqueue_scripts', 'custom_theme_scripts');
  * Register Custom Post Types
  */
 function custom_theme_register_post_types() {
-    // Portfolio Projects
+    // Portfolio Projects (admin label: Projects)
     register_post_type('portfolio', array(
         'labels' => array(
-            'name'               => __('Portfolio', 'feedingback'),
+            'name'               => __('Projects', 'feedingback'),
             'singular_name'      => __('Project', 'feedingback'),
+            'menu_name'          => __('Projects', 'feedingback'),
+            'all_items'          => __('All Projects', 'feedingback'),
             'add_new'            => __('Add New Project', 'feedingback'),
             'add_new_item'       => __('Add New Project', 'feedingback'),
             'edit_item'          => __('Edit Project', 'feedingback'),
@@ -229,6 +277,7 @@ function custom_theme_register_post_types() {
         'has_archive'  => false,
         'show_in_rest' => true,
         'menu_icon'    => 'dashicons-portfolio',
+        'menu_position' => 5,
         'supports'     => array('title', 'editor', 'thumbnail', 'excerpt', 'page-attributes'),
         'rewrite'      => array('slug' => 'project'),
         // Project layout in main editor: matches single project page (title, description, image, gallery note)
@@ -245,6 +294,48 @@ function custom_theme_register_post_types() {
     ));
 }
 add_action('init', 'custom_theme_register_post_types');
+
+/**
+ * WP Admin left nav: hide Posts/Comments, put Projects → Pages → Media first.
+ */
+function feedingback_admin_menu_cleanup() {
+    remove_menu_page('edit.php');          // Posts
+    remove_menu_page('edit-comments.php'); // Comments
+}
+add_action('admin_menu', 'feedingback_admin_menu_cleanup');
+
+function feedingback_enable_custom_menu_order() {
+    return true;
+}
+add_filter('custom_menu_order', 'feedingback_enable_custom_menu_order');
+
+function feedingback_admin_menu_order($menu_order) {
+    if (!is_array($menu_order)) {
+        return $menu_order;
+    }
+
+    $priority = array(
+        'index.php',                   // Dashboard
+        'edit.php?post_type=portfolio', // Projects
+        'edit.php?post_type=page',     // Pages
+        'upload.php',                  // Media
+    );
+
+    $ordered = array();
+    foreach ($priority as $slug) {
+        if (in_array($slug, $menu_order, true)) {
+            $ordered[] = $slug;
+        }
+    }
+    foreach ($menu_order as $slug) {
+        if (!in_array($slug, $ordered, true)) {
+            $ordered[] = $slug;
+        }
+    }
+
+    return $ordered;
+}
+add_filter('menu_order', 'feedingback_admin_menu_order');
 
 /**
  * Register Taxonomies
@@ -404,7 +495,7 @@ function custom_theme_details_callback($post) {
                 <?php endforeach; ?>
             </div>
         <?php else : ?>
-            <p class="description"><?php _e('Add types under Portfolio &rarr; Categories.', 'feedingback'); ?></p>
+            <p class="description"><?php _e('Add types under Projects &rarr; Categories.', 'feedingback'); ?></p>
         <?php endif; ?>
     </p>
     <p>
@@ -1376,31 +1467,6 @@ function custom_theme_customize_register($wp_customize) {
     ));
 }
 add_action('customize_register', 'custom_theme_customize_register');
-
-/**
- * Add Appearance > Design menu item (opens Customizer to Design > Styles)
- */
-function feedingback_add_design_menu() {
-    add_theme_page(
-        __('Design', 'feedingback'),
-        __('Design', 'feedingback'),
-        'edit_theme_options',
-        'feedingback-design',
-        'feedingback_design_redirect_to_customizer'
-    );
-}
-add_action('admin_menu', 'feedingback_add_design_menu', 15);
-
-/**
- * Redirect to Customizer with Design panel focused (used by Appearance > Design)
- */
-function feedingback_design_redirect_to_customizer() {
-    if (!current_user_can('edit_theme_options')) {
-        wp_die(__('You do not have permission to edit theme options.', 'feedingback'));
-    }
-    wp_safe_redirect(add_query_arg(array('autofocus' => array('panel' => 'feedingback_design_panel')), admin_url('customize.php')));
-    exit;
-}
 
 /**
  * Output global typography CSS from Design > Styles (theme_mod)

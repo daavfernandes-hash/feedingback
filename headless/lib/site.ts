@@ -1,11 +1,9 @@
 /**
- * Static site content.
+ * Static site content (nav, fallbacks).
  *
- * NOTE: The intro/biography copy and footer links below are currently hard-coded
- * because they are NOT yet exposed by the WordPress REST API. On the backend,
- * the biography/footer live in the theme's "Footer Content" manager (stored as
- * options) and are not registered for REST. Once those are exposed (e.g. via a
- * custom `/wp-json` route or option meta), this file can fetch them instead.
+ * Homepage intro is edited in WordPress under Pages → Homepage and fetched via
+ * REST (`getHomepageIntro`). Biography is Pages → Biography. `siteConfig.intro`
+ * / `biography` remain as fallbacks when the API is unavailable.
  */
 
 export interface NavItem {
