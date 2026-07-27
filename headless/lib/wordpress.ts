@@ -403,3 +403,238 @@ export async function getBiographyPage(): Promise<BiographyPageData> {
     heroImage: defaultBiographyHero(),
   };
 }
+
+// ---- Homepage intro --------------------------------------------------------
+
+function buildFallbackHomepageIntroHtml(): string {
+  return `<p>${escapeHtml(siteConfig.intro)}</p>`;
+}
+
+/** Intro copy under the logo — edited in WP under Pages → Homepage. */
+export async function getHomepageIntro(): Promise<string> {
+  const data = await wpFetch<WPPage[]>("/wp/v2/pages?slug=homepage");
+  const html = data?.[0]?.content?.rendered?.trim();
+  if (html) return html;
+  return buildFallbackHomepageIntroHtml();
+}
+
+// ---- Font styles (Appearance → Fonts) --------------------------------------
+
+export type FontFamilyToken = "sans" | "mono" | "system";
+export type FontColorToken = "default" | "muted";
+
+export interface FontStyle {
+  family: FontFamilyToken;
+  size: number;
+  sizeMobile: number;
+  weight: number;
+  lineHeight: string;
+  letterSpacing: string;
+  color: FontColorToken;
+}
+
+export type FontStyleKey =
+  | "heading"
+  | "label"
+  | "nav"
+  | "body"
+  | "body-intro"
+  | "project-title"
+  | "meta"
+  | "category"
+  | "caption"
+  | "content";
+
+export type FontStylesMap = Record<FontStyleKey, FontStyle>;
+
+const defaultFontStyles: FontStylesMap = {
+  heading: {
+    family: "sans",
+    size: 18,
+    sizeMobile: 16,
+    weight: 500,
+    lineHeight: "1.4",
+    letterSpacing: "",
+    color: "default",
+  },
+  label: {
+    family: "sans",
+    size: 18,
+    sizeMobile: 16,
+    weight: 400,
+    lineHeight: "1.4",
+    letterSpacing: "",
+    color: "muted",
+  },
+  nav: {
+    family: "sans",
+    size: 14,
+    sizeMobile: 14,
+    weight: 400,
+    lineHeight: "1.4",
+    letterSpacing: "",
+    color: "default",
+  },
+  body: {
+    family: "sans",
+    size: 14,
+    sizeMobile: 14,
+    weight: 400,
+    lineHeight: "24px",
+    letterSpacing: "",
+    color: "default",
+  },
+  "body-intro": {
+    family: "sans",
+    size: 16,
+    sizeMobile: 16,
+    weight: 400,
+    lineHeight: "24px",
+    letterSpacing: "",
+    color: "default",
+  },
+  "project-title": {
+    family: "sans",
+    size: 22,
+    sizeMobile: 22,
+    weight: 400,
+    lineHeight: "22px",
+    letterSpacing: "",
+    color: "default",
+  },
+  meta: {
+    family: "sans",
+    size: 14,
+    sizeMobile: 14,
+    weight: 400,
+    lineHeight: "1.4",
+    letterSpacing: "",
+    color: "muted",
+  },
+  category: {
+    family: "mono",
+    size: 12,
+    sizeMobile: 12,
+    weight: 400,
+    lineHeight: "1.4",
+    letterSpacing: "",
+    color: "muted",
+  },
+  caption: {
+    family: "sans",
+    size: 12,
+    sizeMobile: 12,
+    weight: 400,
+    lineHeight: "1.4",
+    letterSpacing: "0.02em",
+    color: "default",
+  },
+  content: {
+    family: "sans",
+    size: 16,
+    sizeMobile: 16,
+    weight: 400,
+    lineHeight: "1.6",
+    letterSpacing: "",
+    color: "default",
+  },
+};
+
+function isFontFamily(value: unknown): value is FontFamilyToken {
+  return value === "sans" || value === "mono" || value === "system";
+}
+
+function isFontColor(value: unknown): value is FontColorToken {
+  return value === "default" || value === "muted";
+}
+
+function normalizeFontStyle(
+  key: FontStyleKey,
+  raw: Partial<FontStyle> | undefined,
+): FontStyle {
+  const fallback = defaultFontStyles[key];
+  if (!raw) return fallback;
+
+  return {
+    family: isFontFamily(raw.family) ? raw.family : fallback.family,
+    size:
+      typeof raw.size === "number" && Number.isFinite(raw.size)
+        ? Math.max(8, Math.min(96, Math.round(raw.size)))
+        : fallback.size,
+    sizeMobile:
+      typeof raw.sizeMobile === "number" && Number.isFinite(raw.sizeMobile)
+        ? Math.max(8, Math.min(96, Math.round(raw.sizeMobile)))
+        : fallback.sizeMobile,
+    weight:
+      typeof raw.weight === "number" && Number.isFinite(raw.weight)
+        ? Math.round(raw.weight)
+        : fallback.weight,
+    lineHeight:
+      typeof raw.lineHeight === "string" && raw.lineHeight.trim()
+        ? raw.lineHeight.trim()
+        : fallback.lineHeight,
+    letterSpacing:
+      typeof raw.letterSpacing === "string"
+        ? raw.letterSpacing.trim()
+        : fallback.letterSpacing,
+    color: isFontColor(raw.color) ? raw.color : fallback.color,
+  };
+}
+
+export async function getFontStyles(): Promise<FontStylesMap> {
+  const data = await wpFetch<{ styles?: Partial<Record<FontStyleKey, Partial<FontStyle>>> }>(
+    "/feedingback/v1/fonts",
+  );
+  const styles = data?.styles;
+  if (!styles) return defaultFontStyles;
+
+  const keys = Object.keys(defaultFontStyles) as FontStyleKey[];
+  const merged = {} as FontStylesMap;
+  for (const key of keys) {
+    merged[key] = normalizeFontStyle(key, styles[key]);
+  }
+  return merged;
+}
+
+function familyCssValue(family: FontFamilyToken): string {
+  if (family === "mono") return "var(--font-mono)";
+  if (family === "system") {
+    return "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  }
+  return "var(--font-sans)";
+}
+
+function colorCssValue(color: FontColorToken): string {
+  return color === "muted" ? "var(--color-muted)" : "inherit";
+}
+
+/** Build a `:root` CSS block from Appearance → Fonts values. */
+export function buildFontStylesCss(styles: FontStylesMap): string {
+  const decls: string[] = [];
+  const mobileDecls: string[] = [];
+
+  for (const [key, style] of Object.entries(styles) as [
+    FontStyleKey,
+    FontStyle,
+  ][]) {
+    const prefix = `--type-${key}`;
+    const colorValue =
+      key === "content"
+        ? style.color === "muted"
+          ? "var(--color-muted)"
+          : "var(--color-foreground)"
+        : colorCssValue(style.color);
+
+    decls.push(`${prefix}-family:${familyCssValue(style.family)}`);
+    decls.push(`${prefix}-size:${style.size}px`);
+    decls.push(`${prefix}-weight:${style.weight}`);
+    decls.push(`${prefix}-line-height:${style.lineHeight}`);
+    decls.push(
+      `${prefix}-letter-spacing:${style.letterSpacing || "normal"}`,
+    );
+    decls.push(`${prefix}-color:${colorValue}`);
+    mobileDecls.push(`${prefix}-size-mobile:${style.sizeMobile}px`);
+  }
+
+  return `:root{${decls.join(";")};${mobileDecls.join(";")}}`;
+}

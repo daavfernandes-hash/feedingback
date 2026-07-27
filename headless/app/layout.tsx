@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AppProviders } from "@/components/AppProviders";
+import { buildFontStylesCss, getFontStyles } from "@/lib/wordpress";
 
 // Self-hosted to avoid a render-blocking fetch to Google Fonts.
 // Files sourced from Fontsource (Inter variable + DM Mono 400/500).
@@ -27,11 +28,14 @@ export const metadata: Metadata = {
     "Kusum Normoyle is an Australian Noise musician and contemporary artist working in performance, video, installation and recording.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const fontStyles = await getFontStyles();
+  const fontCss = buildFontStylesCss(fontStyles);
+
   return (
     <html
       lang="en-AU"
@@ -47,6 +51,10 @@ export default function RootLayout({
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        />
+        <style
+          id="feedingback-font-styles"
+          dangerouslySetInnerHTML={{ __html: fontCss }}
         />
       </head>
       <body className="min-h-full bg-background text-foreground">
